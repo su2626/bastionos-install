@@ -217,16 +217,29 @@ login() {
 COSIGN_IMAGE=${BASTION_COSIGN_IMAGE:-ghcr.io/sigstore/cosign/cosign:v2.6.1@sha256:68839b7f13dac5a6744a5d8818e984dd39183374e37855c19e14d623d9bc9037}
 SIGNER_ISSUER=https://token.actions.githubusercontent.com
 UNSIGNED_VERSIONS="1.0.0"
-# signer_identity IMAGE: the workflow that must have signed IMAGE.
+# signer_identity IMAGE TAG: the workflow run that must have signed IMAGE
+# pulled as TAG. The certificate names the ref the run built, and it must
+# be the ref of that tag (W4-WEBINSTALL-01): 1.4.0 only from the run of
+# v1.4.0, 1.4 from a run of a v1.4.x release, main from main. Otherwise a
+# tag moved by whoever holds the registry account to an older signed image
+# (a version with known flaws) or to a main build would pass. sha-<commit>
+# is built by main and release runs alike.
 signer_identity() {
-  local repo=bastionos
+  local repo=bastionos ref v
   case $1 in "${DEFAULT_PREMIUM_REGISTRY:-ghcr.io/su2626/bastionos-premium}"/*|*/bastionos-premium/*) repo=bastionos-premium ;; esac
-  printf '^https://github[.]com/su2626/%s/[.]github/workflows/ci[.]yml@refs/(heads/main|tags/v[0-9][0-9.A-Za-z-]*)$' "$repo"
+  v=${2//./[.]}
+  case ${2:-} in
+    main) ref='heads/main' ;;
+    [0-9]*.[0-9]*.[0-9]*) ref="tags/v$v" ;;
+    [0-9]*.[0-9]*) ref="tags/v$v[.][0-9]+" ;;
+    *) ref='(heads/main|tags/v[0-9][0-9.A-Za-z-]*)' ;;
+  esac
+  printf '^https://github[.]com/su2626/%s/[.]github/workflows/ci[.]yml@refs/%s$' "$repo" "$ref"
 }
 verify_image() {
-  local img=$1 ver=${2:-} name ref out
+  local img=$1 ver=${2:-} name ref out tag=
   name=${img%@*}
-  case ${name##*/} in *:*) name=${name%:*} ;; esac
+  case ${name##*/} in *:*) tag=${name##*:}; name=${name%:*} ;; esac
   ref=$(docker inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$img" 2>/dev/null | grep -F "$name@sha256:" | head -1) ||
     die "$(t "$img has no registry digest: pull it first" "$img n'a pas d'empreinte de registre : tirez-la d'abord")"
   if [ "${BASTION_SKIP_IMAGE_SIGNATURE:-}" = 1 ]; then
@@ -244,7 +257,7 @@ verify_image() {
   as="$(id -u):$(id -g)"
   if docker info -f '{{json .SecurityOptions}}' 2>/dev/null | grep -q rootless; then as=0:0; fi
   if ! out=$(docker run --rm --user "$as" --tmpfs /tmp -e HOME=/tmp -e DOCKER_CONFIG=/docker -v "$DOCKER_CONFIG:/docker:ro" "$COSIGN_IMAGE" verify \
-      --certificate-oidc-issuer "$SIGNER_ISSUER" --certificate-identity-regexp "$(signer_identity "$name")" \
+      --certificate-oidc-issuer "$SIGNER_ISSUER" --certificate-identity-regexp "$(signer_identity "$name" "$tag")" \
       -o text "$ref" 2>&1); then
     say "$out"
     die "$(t "the signature of $ref does not check: do not run this image" "la signature de $ref ne se vérifie pas : n'utilisez pas cette image")"
