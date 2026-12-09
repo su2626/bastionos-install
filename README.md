@@ -3,20 +3,28 @@
 The public bootstrap script of [BastionOS](https://bastion-os.com). It holds
 no secret and no BastionOS code: it fetches the deployment bundle of the
 version you ask for (Compose files, OpenBao configuration, operating
-scripts and the `bastionos` command) from its private image on ghcr.io,
+scripts and the `bastionos` command) from its public image on ghcr.io,
 then asks its questions and starts the stack.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/su2626/bastionos-install/main/install.sh | sudo bash
 ```
 
-With no version it installs the latest one, 1.1.0; name one to pin it
-(`… | sudo bash -s 1.1.0`).
+With no version it installs the latest release (`BASTION_LATEST` at the top
+of `install.sh`); name one to pin it (`… | sudo bash -s 1.5.3`). If you
+would rather read the script before running it:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/su2626/bastionos-install/main/install.sh
+less install.sh
+sudo bash install.sh
+```
 
 - Requires Docker with Compose 2.24 or later, and openssl.
-- The images are private: have the account and the token (`read:packages`)
-  you were given ready, or set `BASTION_REGISTRY_USER` and
-  `BASTION_REGISTRY_TOKEN`.
+- The Community images (`ghcr.io/su2626/bastionos/*`) are public: no account
+  or token is needed. Enterprise images are delivered to customers with
+  their license; for a private registry or mirror, set
+  `BASTION_REGISTRY_USER` and `BASTION_REGISTRY_TOKEN`.
 - Installs in `/var/dck/bastionos` (`--dir` to change). Run again on an
   installed host to upgrade.
 - Before running anything it checks the cosign signature of the installer
