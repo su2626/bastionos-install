@@ -7,7 +7,7 @@ scripts and the `bastionos` command) from its public image on ghcr.io,
 then asks its questions and starts the stack.
 
 ```sh
-curl -fsSL https://bastion-os.com/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/su2626/bastionos-install/main/install.sh | sudo bash
 ```
 
 With no version it installs the latest release (`BASTION_LATEST` at the top
@@ -15,7 +15,7 @@ of `install.sh`); name one to pin it (`… | sudo bash -s 1.5.3`). If you
 would rather read the script before running it:
 
 ```sh
-curl -fsSLO https://bastion-os.com/install.sh
+curl -fsSLO https://raw.githubusercontent.com/su2626/bastionos-install/main/install.sh
 less install.sh
 sudo bash install.sh
 ```
@@ -33,10 +33,6 @@ sudo bash install.sh
   needs `tuf-repo-cdn.sigstore.dev` and `rekor.sigstore.dev`.
   Every version is checked.
 - Without Internet access: `bash install.sh --bundle bastionos-airgap-<version>-linux-amd64.tar --pubkey release.pub`.
-
-`https://bastion-os.com/install.sh` serves this very file from the `main`
-branch; `https://raw.githubusercontent.com/su2626/bastionos-install/main/install.sh`
-still works.
 
 Afterwards: `bastionos status`, `bastionos backup`, `bastionos upgrade <version>`.
 
