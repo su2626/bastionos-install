@@ -4,8 +4,8 @@
 # BastionOS installer (ADR-0095). Public: it holds no secret and no code of
 # BastionOS, only the steps to fetch an installation bundle.
 #
-#   curl -fsSL https://raw.githubusercontent.com/su2626/bastionos-install/main/install.sh | sudo bash
-#   curl -fsSL https://raw.githubusercontent.com/su2626/bastionos-install/main/install.sh | sudo bash -s 1.0.0
+#   curl -fsSL https://bastion-os.com/install.sh | sudo bash
+#   curl -fsSL https://bastion-os.com/install.sh | sudo bash -s 1.0.0
 #
 #   bash install.sh [VERSION (default: the latest version, BASTION_LATEST)] [--dir /var/dck/bastionos (asked if not given)] [--yes] [--no-backup]
 #                   [--registry ghcr.io/su2626/bastionos]
